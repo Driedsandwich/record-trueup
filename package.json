@@ -1,0 +1,29 @@
+{
+  "name": "record-trueup",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Correct a distribution after it was paid: the difference goes to the holders of the record date",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "trueup": "cli/trueup.mjs"
+  },
+  "scripts": {
+    "demo": "node cli/trueup.mjs demo",
+    "test": "node --test cli/test/*.test.mjs",
+    "test:testnet": "node --test cli/test/testnet/*.test.mjs",
+    "test:contracts": "cargo test",
+    "build:contracts": "node cli/build.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@stellar/stellar-sdk": "17.4.0",
+    "zod": "4.6.7"
+  },
+  "overrides": {
+    "axios": "1.23.0"
+  }
+}

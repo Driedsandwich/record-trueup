@@ -1,0 +1,39 @@
+{
+  "network": "testnet",
+  "contracts": {
+    "trueup": "CAFDIRACYOBR6ETEJXM324TZEN2DHWHUGULZXJ2U57TZNPW7D35GHGHO",
+    "cash": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "wasm": "9daba700ad44339700cf6e3af8ae3538e035b8039c2e5bd5ccaff5f2b9e35852"
+  },
+  "transactions": {
+    "deploy": "f29d47e682f7249f873e6d100ddc2f1b3ade048206129a07fbed518b802bda16",
+    "declare 0 at 0.10": "6f0e255e2602e8fabd1159f8de501dc5243c4b028c59dbe65d43a84222c3fb5f",
+    "claim 0 by Client 1001": "29e1de91ec4578d9375201be34c62b52f248bdd3aa26bbc86e17fb1e7541d747",
+    "claim 0 by Client 1002": "80df38f11fc453d8bf3ccf2a678b51f14abc393ce1f57a412098be5b0f4cfa22",
+    "claim 0 by Dana": "53b120dbb53c9465346a67ace444f5b4d8e0c9fa1f6e19b21bc7f81a378bfbe4",
+    "an agent prepares, the manager signs": "67c5e929904ac211edaf694e041c97197f9cc17087d16bf128a850403e3e762d",
+    "collect by Client 1001": "4b3578c82c996084bf48eeced6f548c46c7e821c957865ab7d9584cf55b935ac",
+    "collect by Client 1002": "c52dfcb06b75f18b377a20241d748ebfe002592a95a895baa06cabbd4fbfd677",
+    "collect by Dana": "f1aef9899f796078ea7d62dbf8fdb2ae781320683326f3c3c6780b5c7d5d1ab1",
+    "declare 1 at 0.15": "7f27feffa6fd7bda6b03c0863193ca4b64aab5b37228aa9f2fc4a21dbceb849a",
+    "claim 1 by Client 1001": "ee0b0857deba7010a8bb54f003ee659f92f1b91f08edd9fe562d3e2fae51eaaf",
+    "claim 1 by Client 1002": "35f291ff8b1be3de7866565bb032db2cde65271a6f60f91f8eb56307eddfff19",
+    "claim 1 by Evan": "454080b28790019892578d3e9de2cc36e96749cb5bc7374fef64b35812aebb19",
+    "restate 1 to 0.12": "83d2f3bcbd09a7078c40472bc5fe1603b3ffe6c688af30c941faf83232568f73",
+    "declare 2 at 0.10": "85851c3c79772c536d43d85977459f158c4f52e4d53d8959a641d4a42277e77b",
+    "claim 2 by Client 1001": "69ce344b835d4d3ec43d3b347c796c871e156b8a1f0aca4f680a71d7ef26f129",
+    "claim 2 by Client 1002": "7f7da7f3af538cc5cd76acc139df222210138df83359fa9379e9dfb80d041d43",
+    "claim 2 by Evan": "39b8c7e151482e61f7a4e02816ee4f1fbf9042b9edaad7996e5d7df864e95787",
+    "manager takes out what was recovered": "abb165b26693d3c7f73e9ca7ed33b4f0954a65298e43deb48ee8764f08378ce5"
+  },
+  "refusals": {
+    "Evan claims the date he did not hold": "BadProof"
+  },
+  "checks": {
+    "everyone on record date 0 ends with 0.12 per share, Dana included": true,
+    "collecting twice pays nothing more": true,
+    "every overpayment is the exact difference": true,
+    "nobody lost more than a quarter of a payment": true,
+    "the manager could take out exactly what was recovered": true
+  }
+}
