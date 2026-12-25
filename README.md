@@ -64,6 +64,8 @@ The accounting rules and the eight properties the tests check are in [docs/SPEC.
 
 ## Why these rules
 
+Rates do get corrected after the payment, and the main US securities depository has a procedure for it. [DTC's distributions guide](https://www.dtcc.com/-/media/Files/Downloads/legal/service-guides/Service-Guide-Distributions.pdf) (6 May 2026, PDF page 33) says that a payment may be followed by a rate change that credits or debits the participant's account, and that an over-allocated participant is charged back. A token has no such desk between the fund and its holders, so the rule sits in the contract.
+
 Luxembourg's fund regulator describes the same problem for errors in a fund's price: people who have already redeemed must be compensated, asking retail investors to repay what they gained is "in principle, not appropriate", and compensation has to reach the final beneficiaries behind an intermediary ([Circular CSSF 24/856](https://www.cssf.lu/wp-content/uploads/CSSF24_856eng.pdf), points 42, 44 and 121). Record Trueup applies those three ideas to distributions. It is not a compliance product.
 
 ## For AI agents
