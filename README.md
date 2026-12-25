@@ -72,7 +72,9 @@ Luxembourg's fund regulator describes the same problem for errors in a fund's pr
 
 ## Close to this
 
-[record-date-contracts](https://github.com/record-date/record-date-contracts) also pays dividends on Stellar from the fingerprint of a record list. In 1inch's [cumulative Merkle drop](https://github.com/1inch/merkle-distribution/blob/master/contracts/CumulativeMerkleDrop.sol), written in Solidity, the owner can publish a new list with higher totals, and each claim pays the difference. Record Trueup corrects the rate and leaves the list as it is. Holders who already claimed need no new proof, and an overpayment comes out of later payments.
+Paying whoever held a token on the record date is not new. [IncomeVault](https://github.com/CMTA/IncomeVault) does it in Solidity. [Its guide](https://github.com/CMTA/IncomeVault/blob/main/doc/README.md#new-dividend-after-claim) advises against adding money for a date once claims have opened, because holders who have already claimed would miss it. [record-date-contracts](https://github.com/record-date/record-date-contracts) pays dividends on Stellar from the fingerprint of a record list. In 1inch's [cumulative Merkle drop](https://github.com/1inch/merkle-distribution/blob/master/contracts/CumulativeMerkleDrop.sol), also in Solidity, the owner can publish a new list with higher totals, and each claim pays the difference.
+
+Record Trueup is for a payment that was already made and turns out to be wrong. The manager corrects the rate and leaves the list as it is. Holders who already claimed need no new proof. An overpayment comes out of money not yet paid, at most a fixed share of each later payment.
 
 ## For AI agents
 
