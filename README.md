@@ -28,7 +28,7 @@ It takes two to three minutes. It deploys the contract, runs three distributions
 
 ### Look at a finished run
 
-One run of the demo stays on testnet until Stellar resets that network. After `npm ci`, reading it takes seconds:
+One run of the demo is kept on testnet, a network that Stellar resets from time to time. After `npm ci`, reading it takes seconds:
 
 ```sh
 npx trueup history --contract CAFDIRACYOBR6ETEJXM324TZEN2DHWHUGULZXJ2U57TZNPW7D35GHGHO
