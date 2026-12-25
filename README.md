@@ -70,6 +70,10 @@ Rates do get corrected after the payment, and the main US securities depository 
 
 Luxembourg's fund regulator describes the same problem for errors in a fund's price: investors who redeemed at too low a price must be compensated, asking retail investors to repay what they gained is "in principle, not appropriate", and compensation has to reach the final beneficiaries behind an intermediary ([Circular CSSF 24/856](https://www.cssf.lu/wp-content/uploads/CSSF24_856eng.pdf), points 42, 44 and 121). Record Trueup applies those three ideas to distributions. It is not a compliance product.
 
+## Close to this
+
+[record-date-contracts](https://github.com/record-date/record-date-contracts) also pays dividends on Stellar from the fingerprint of a record list. In 1inch's [cumulative Merkle drop](https://github.com/1inch/merkle-distribution/blob/master/contracts/CumulativeMerkleDrop.sol), written in Solidity, the owner can publish a new list with higher totals, and each claim pays the difference. Record Trueup corrects the rate and leaves the list as it is. Holders who already claimed need no new proof, and an overpayment comes out of later payments.
+
 ## For AI agents
 
 Every command except the demo prints JSON and is also a tool over the Model Context Protocol. Add this to the MCP settings of your agent, with the full path to `cli/trueup.mjs` if it does not start in this folder:
