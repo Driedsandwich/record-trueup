@@ -10,7 +10,7 @@ import { cost, difference, formatAmount, parseAmount } from './money.mjs';
 import { isHolder, readRecordList } from './records.mjs';
 
 const contract = z.string().refine(StrKey.isValidContract, 'a contract id starting with C')
-  .describe('Contract id (C…) of the distribution book');
+  .describe('Contract id (C…) of the distributions');
 const holder = z.string().refine(isHolder, 'a G… or M… address')
   .describe('Holder of record: a G… address, or M… for one client of a shared account');
 const record = z.coerce.number().int().min(0).describe('Distribution number, from 0');
@@ -43,7 +43,7 @@ export const tools = {
     },
   },
   statement: {
-    description: 'One holder: shares on each record date, the corrections that touched them, cash waiting, and any overpayment still to be recovered.',
+    description: 'One holder: the shares they have claimed for each distribution, the corrections to those distributions, cash waiting, and any overpayment still to be recovered.',
     input: { contract, holder },
     run: async ({ contract: id, holder: who }) => {
       const book = await openBook(id);
@@ -78,7 +78,7 @@ export const tools = {
         rate_now: formatAmount(now.rate),
         rate_after: formatAmount(next),
         cash_to_bring: formatAmount(next > now.rate ? cost(now.total_shares, next - now.rate) : 0n),
-        ...(next < now.rate && { recovery: `only from later payments, at most ${bps / 100}% of each` }),
+        ...(next < now.rate && { recovery: `only from cash not paid out yet: uncollected corrections, then at most ${bps / 100}% of each later payment` }),
         holders: holders.rows.map((row) => ({
           holder: row.holder,
           shares: formatAmount(row.shares),

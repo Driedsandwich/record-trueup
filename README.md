@@ -4,7 +4,7 @@
 
 ![Dana held 500 shares on the record date and sold them to Evan. When the rate is corrected from 0.10 to 0.12, Dana gets the missing 10.00 and Evan gets nothing.](docs/card.png)
 
-In the demo a fund pays 0.10 per share, Dana sells to Evan, and then the rate is corrected to 0.12:
+In the demo a fund pays 0.10 per share, Dana sells to Evan, and then the rate is corrected to 0.12. Amounts are in testnet XLM:
 
 | Holder | Shares on the record date | Paid first | Correction, if sent to today's holders | Correction with Record Trueup |
 |---|---:|---:|---:|---:|
@@ -18,15 +18,17 @@ In the demo a fund pays 0.10 per share, Dana sells to Evan, and then the rate is
 You need Node 22.12 or newer. No wallet, no Rust, no keys: the demo makes throwaway testnet accounts.
 
 ```sh
+git clone https://github.com/Driedsandwich/record-trueup.git
+cd record-trueup
 npm ci
 npm run demo
 ```
 
 It takes two to three minutes. It deploys the contract, runs three distributions and two corrections on Stellar testnet, prints a link for every transaction, and ends with five checks. It exits with an error if any check fails. The transaction hashes are saved in `.trueup/evidence.json`.
 
-### Look at a finished book
+### Look at a finished run
 
-One run of the demo stays on testnet until Stellar resets that network. Reading it takes seconds:
+One run of the demo stays on testnet until Stellar resets that network. After `npm ci`, reading it takes seconds:
 
 ```sh
 npx trueup history --contract CAFDIRACYOBR6ETEJXM324TZEN2DHWHUGULZXJ2U57TZNPW7D35GHGHO
@@ -34,13 +36,13 @@ npx trueup impact --contract CAFDIRACYOBR6ETEJXM324TZEN2DHWHUGULZXJ2U57TZNPW7D35
   --record 0 --list example/record-0.csv --new_rate 0.13
 ```
 
-`impact` is the question to ask before a correction: how much cash is needed, and what changes for each holder.
+`history` lists the distributions and corrections. `impact` is the question to ask before a correction, here a change of distribution 0 to 0.13: how much cash is needed, and what changes for each holder.
 
 ### Tests
 
 ```sh
 npm test                  # record lists, arithmetic, command line and agent interface; no network
-npm run test:testnet      # reads the finished book and prepares a transaction
+npm run test:testnet      # reads the finished run and prepares a transaction
 npm run test:contracts    # the contract; needs Rust, the version is pinned in rust-toolchain.toml
 npm run build:contracts   # rebuilds artifacts/trueup.wasm; needs Stellar CLI 30
 ```
@@ -51,36 +53,36 @@ Contract [`CAFDIRACYOBR6ETEJXM324TZEN2DHWHUGULZXJ2U57TZNPW7D35GHGHO`](https://st
 
 ## How it works
 
-1. **Declare.** The manager publishes the fingerprint (Merkle root) of the record list, names a rate, and brings all the cash.
-2. **Claim.** A holder, or anyone for them, proves one line of the list. The cash can only go to that holder.
-3. **Restate.** The manager corrects the rate of a past distribution. The contract keeps the old rate, the new rate and the hash of the published notice for good. If the rate goes up, the missing cash is due in the same transaction.
-4. **Collect.** Everyone who already claimed gets the difference in one call, with no proof and no signature from them. Someone who had not claimed yet simply gets the corrected rate.
+1. **Declare.** The fund's manager, or an agent acting as the manager, publishes the fingerprint (Merkle root) of the record list, names a rate, and brings all the cash. The record list says who held how many shares on the record date.
+2. **Claim.** A holder, or anyone for them, submits one line of the list with a proof that it belongs there. `prepare_claim` builds the proof from the list. The cash can only go to that holder.
+3. **Restate.** The manager corrects the rate of a past distribution. The contract keeps the old rate, the new rate and the hash of the notice in which the manager explains the correction. If the rate goes up, the missing cash is due in the same transaction.
+4. **Collect.** Each holder who already claimed gets the difference with one call, which needs no new proof and no signature from them. One call applies up to 24 corrections. Someone who had not claimed yet simply gets the corrected rate.
 
-If the rate goes **down**, the overpayment becomes a note on the holder's account. It is recovered only from later payments, and never more than a share of each one that was fixed when the contract was deployed (a quarter in the demo, zero if the fund prefers).
+If the rate goes **down**, the contract records what each holder was overpaid. It takes that back only from money it has not paid out yet: first from any correction the holder has not collected, then from later payments. From each later payment it keeps at most a fixed share, set when the contract was deployed (a quarter in the demo, zero if the fund prefers).
 
 A correction costs the manager one transaction, however many holders there are. A broker can hold for many clients under one address: each client is a separate holder of record, through Stellar's muxed addresses, and gets their own payment tagged with their id.
 
-The accounting rules and the eight properties the tests check are in [docs/SPEC.md](docs/SPEC.md).
+The accounting rules and eight properties that must always hold are in [docs/SPEC.md](docs/SPEC.md). The contract tests `invariant_1` to `invariant_8` check them one by one.
 
 ## Why these rules
 
-Rates do get corrected after the payment, and the main US securities depository has a procedure for it. [DTC's distributions guide](https://www.dtcc.com/-/media/Files/Downloads/legal/service-guides/Service-Guide-Distributions.pdf) (6 May 2026, PDF page 33) says that a payment may be followed by a rate change that credits or debits the participant's account, and that an over-allocated participant is charged back. A token has no such desk between the fund and its holders, so the rule sits in the contract.
+Rates do get corrected after the payment, and the main US securities depository has a procedure for it. [DTC's distributions guide](https://www.dtcc.com/-/media/Files/Downloads/legal/service-guides/Service-Guide-Distributions.pdf) (6 May 2026, PDF page 33) says that a payment may be followed by a rate change that credits or debits the participant's account, and that an over-allocated participant is charged back. When a contract pays the holders of a token directly, no such desk stands in between, so the contract has to carry the rule for corrections.
 
-Luxembourg's fund regulator describes the same problem for errors in a fund's price: people who have already redeemed must be compensated, asking retail investors to repay what they gained is "in principle, not appropriate", and compensation has to reach the final beneficiaries behind an intermediary ([Circular CSSF 24/856](https://www.cssf.lu/wp-content/uploads/CSSF24_856eng.pdf), points 42, 44 and 121). Record Trueup applies those three ideas to distributions. It is not a compliance product.
+Luxembourg's fund regulator describes the same problem for errors in a fund's price: investors who redeemed at too low a price must be compensated, asking retail investors to repay what they gained is "in principle, not appropriate", and compensation has to reach the final beneficiaries behind an intermediary ([Circular CSSF 24/856](https://www.cssf.lu/wp-content/uploads/CSSF24_856eng.pdf), points 42, 44 and 121). Record Trueup applies those three ideas to distributions. It is not a compliance product.
 
 ## For AI agents
 
-Every command prints JSON and is also a tool over the Model Context Protocol:
+Every command except the demo prints JSON and is also a tool over the Model Context Protocol. Add this to the MCP settings of your agent, with the full path to `cli/trueup.mjs` if it does not start in this folder:
 
 ```json
 { "mcpServers": { "record-trueup": { "command": "node", "args": ["cli/trueup.mjs", "mcp"] } } }
 ```
 
-An agent can check a record list, preview a correction, and prepare a transaction. None of these tools signs: `prepare_restate`, `prepare_claim` and `prepare_collect` return an unsigned transaction and say whose signature it needs. Every command first checks that the contract runs the code in `artifacts/trueup.wasm`. In step 4 of the demo an agent tool prepares the correction and the manager's key signs it.
+An agent can check a record list, preview a correction, and prepare a transaction. None of these tools signs: `prepare_restate`, `prepare_claim` and `prepare_collect` return an unsigned transaction and say whose signature it needs. Every command that reads or prepares something for a contract first checks that it runs the code in `artifacts/trueup.wasm`. In step 4 of the demo's output an agent tool prepares the correction and the manager's key signs it.
 
 ## What it does not do
 
-- It cannot tell whether the record list or the corrected rate is right. The manager is trusted for both; the contract makes them public and permanent.
+- It cannot tell whether the record list or the corrected rate is right. The manager is trusted for both. The contract records the list's fingerprint and every rate, and has no function that rewrites them.
 - An overpaid holder who never receives another payment keeps the difference. That is deliberate.
 - The record list has to reach the holders outside the contract, because only its fingerprint is on the ledger.
 - It has not been audited, and it runs on testnet only.
@@ -90,7 +92,7 @@ An agent can check a record list, preview a correction, and prepare a transactio
 ```
 contracts/trueup   the contract (Rust, Soroban)
 cli/               the demo, the commands and the agent server
-example/           the notices and record lists of the finished book
+example/           the notices and record lists of the finished run
 artifacts/         the built contract and the testnet record
 docs/SPEC.md       rules, properties and known limits
 ```

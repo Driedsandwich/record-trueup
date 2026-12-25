@@ -1,7 +1,7 @@
 # SPEC — paying a correction to the people who held on the day
 
 ## Who and what
-A fund, an issuer or its paying agent pays a distribution to everyone on the record list of a given day. Later an input turns out to be wrong: a valuation, a day count, a fee. The people who were underpaid may have sold since; the people who were overpaid have already spent the money. This contract pays the difference to the holders **of that record date**, and takes overpayments back only out of later payments to the same holder, never faster than a limit fixed at deployment.
+A fund, an issuer or its paying agent pays a distribution to everyone on the record list of a given day. Later an input turns out to be wrong: a valuation, a day count, a fee. The people who were underpaid may have sold since; the people who were overpaid have already spent the money. This contract pays the difference to the holders **of that record date**, and takes overpayments back only from cash it has not paid out yet to the same holder: first from corrections not collected, then from later payments, never faster than a limit fixed at deployment.
 
 ## Terms
 - `cash`: the SEP-41 token that is paid out. `UNIT` = 10^7. `rate` = cash units per UNIT share units.
@@ -18,7 +18,7 @@ A fund, an issuer or its paying agent pays a distribution to everyone on the rec
 - `__constructor(manager, cash, recoup_bps)`; 0 <= recoup_bps <= 10000. It cannot be changed later.
 - `declare(root, total_shares, rate) -> record`: manager auth; total_shares > 0, rate > 0. Pulls exactly ceil(total_shares * rate / UNIT) cash from the manager. Records are numbered from 0.
 - `restate(record, new_rate, notice) -> entry`: manager auth; new_rate >= 0 and different from the current rate. Appends to the log and sets the record's rate. If the rate goes up, pulls exactly ceil(total_shares * (new_rate - old_rate) / UNIT) cash from the manager. If it goes down, no cash moves; the part of the original funding that belonged to shares nobody has claimed yet is released: released += floor((total_shares - claimed_shares) * (old_rate - new_rate) / UNIT).
-- `claim(holder, record, shares, proof) -> cash`: anyone may call; shares > 0. Brings the account up to date first, then, the first time for this holder and record: checks the proof, checks that the shares claimed on this record so far plus `shares` do not exceed `total_shares`, remembers `shares`, and credits floor(shares * rate / UNIT) at the **current** rate. Then pays everything accrued to the holder. A second claim of the same record fails with `AlreadyClaimed`. An account more than 24 entries behind fails with `TooFarBehind` and must `collect` first.
+- `claim(holder, record, shares, proof) -> cash`: anyone may call; shares > 0. The first time for this holder and record: checks the proof, checks that the shares claimed on this record so far plus `shares` do not exceed `total_shares`, brings the account up to date, remembers `shares`, and credits floor(shares * rate / UNIT) at the **current** rate. Then pays everything accrued to the holder. A second claim of the same record fails with `AlreadyClaimed`. An account more than 24 entries behind fails with `TooFarBehind` and must `collect` first.
 - `collect(holder) -> cash`: anyone may call. Applies up to 24 log entries to the account and pays what is accrued. This is how a holder who already claimed receives a correction; no proof is needed again.
 - `withdraw_released(to) -> cash`: manager auth. Sends out the cash that restatements and recovery have released (see below), and nothing else.
 - views: `record(i) -> {root, total_shares, rate, claimed_shares}`, `entry(i)`, `counts() -> {records, entries}`, `account(holder) -> {accrued, owed, next_entry}` (with up to 24 entries applied; reading it changes nothing), `holding(holder, record) -> shares` (0 if not claimed), `released() -> cash`, `config()`.
@@ -44,6 +44,6 @@ A fund, an issuer or its paying agent pays a distribution to everyone on the rec
 BadConfig = 1, BadAmount = 2, NoSuchRecord = 3, NoSuchEntry = 4, AlreadyClaimed = 5, BadProof = 6, OverClaimed = 7, TooFarBehind = 8, SameRate = 9.
 
 ## Known limits
-- The manager is trusted for the record list and for the corrected rate. The contract makes both public and permanent, and cannot tell whether they are right.
+- The manager is trusted for the record list and for the corrected rate. The contract records the list's fingerprint and every rate, has no function that rewrites them, and cannot tell whether they are right.
 - A holder who was overpaid and never receives another payment keeps the difference. That is deliberate: chasing people for refunds is not something a contract should do.
 - Rounding can cost a holder up to one cash unit per credit.
